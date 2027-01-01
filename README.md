@@ -10,10 +10,12 @@ The page is [index.html](index.html). It draws on two `<canvas>` elements (the g
 
 ## See it
 
-You need [Node.js](https://nodejs.org) 20 or newer, a browser with WebGL, and an internet connection (the page loads three.js, earcut, topojson and its fonts from public CDNs).
+**Live page: <https://brettmax.github.io/force-posture-globe/>** (nothing to install).
+
+To run it on your own computer instead, you need [Node.js](https://nodejs.org) 20 or newer, a browser with WebGL, and an internet connection (the page loads three.js, earcut, topojson and its fonts from public CDNs).
 
 ```
-git clone <this repository's address>
+git clone https://github.com/brettmax/force-posture-globe.git
 cd force-posture-globe
 npm start
 ```
