@@ -1,11 +1,11 @@
 {
-  "asOf": "2026-12-30",
+  "asOf": "2027-01-01",
   "reports": {
-    "published": 205,
-    "collected": 246,
-    "confirmed": 166,
-    "corrected": 75,
-    "rejected": 1,
+    "published": 224,
+    "collected": 273,
+    "confirmed": 186,
+    "corrected": 81,
+    "rejected": 2,
     "unverified": 0,
     "unchecked": 0,
     "stale": 2,
@@ -13,19 +13,19 @@
     "unusable": 3,
     "duplicates": 19,
     "postDated": 0,
-    "superseded": 11,
-    "aged": 3,
+    "superseded": 17,
+    "aged": 4,
     "checked": true,
     "since": "2026-09-01",
-    "sweeps": 2,
-    "sweepsRun": 2,
+    "sweeps": 3,
+    "sweepsRun": 3,
     "firstSweep": "2026-12-30",
-    "lastSweep": "2026-12-30",
+    "lastSweep": "2027-01-01",
     "latest": {
-      "sweep": "2026-12-30b",
-      "date": "2026-12-30",
-      "collected": 53,
-      "shown": 53
+      "sweep": "2027-01-01",
+      "date": "2027-01-01",
+      "collected": 27,
+      "shown": 26
     },
     "files": [
       {
@@ -37,16 +37,28 @@
         "sweep": "2026-12-30b",
         "file": "data/sweeps/2026-12-30b.json",
         "reports": 53
+      },
+      {
+        "sweep": "2027-01-01",
+        "file": "data/sweeps/2027-01-01.json",
+        "reports": 26
       }
     ],
     "hidden": [
+      "261230b-mideast-03",
+      "261230b-mideast-07",
       "africa-11",
       "africa-20",
+      "americas-14",
       "americas-16",
+      "americas-21",
+      "americas-23",
+      "europe-05",
       "europe-14",
       "europe-19",
       "europe-24",
       "gapfill-17",
+      "gapfill-30",
       "indopacific-05",
       "indopacific-10",
       "indopacific-25",
@@ -64,16 +76,16 @@
       "maxDays": 365
     },
     "byCategory": {
-      "planned": 57,
-      "concentration": 67,
-      "movement": 81
+      "concentration": 74,
+      "movement": 88,
+      "planned": 62
     },
     "byTheater": {
-      "centcom": 34,
-      "eucom": 55,
-      "africom": 28,
-      "americas": 45,
-      "indopacom": 43
+      "africom": 32,
+      "centcom": 38,
+      "americas": 46,
+      "eucom": 61,
+      "indopacom": 47
     }
   },
   "stability": {

@@ -1,0 +1,129 @@
+{
+  "batch": "2027-01-01",
+  "asOf": "2027-01-01",
+  "startedAt": "2027-01-01T18:15:18.519Z",
+  "since": "2026-12-28",
+  "lastSweep": "2026-12-30",
+  "prefix": "270101",
+  "keys": [
+    "europe",
+    "mideast",
+    "indopacific",
+    "americas",
+    "africa",
+    "outlook"
+  ],
+  "compare": {
+    "europe": [
+      "europe",
+      "mideast",
+      "indopacific",
+      "americas",
+      "africa"
+    ],
+    "africa": [
+      "europe",
+      "mideast",
+      "indopacific",
+      "americas",
+      "africa"
+    ],
+    "americas": [
+      "europe",
+      "mideast",
+      "indopacific",
+      "americas",
+      "africa"
+    ],
+    "mideast": [
+      "europe",
+      "mideast",
+      "indopacific",
+      "americas",
+      "africa"
+    ],
+    "indopacific": [
+      "europe",
+      "mideast",
+      "indopacific",
+      "americas",
+      "africa"
+    ],
+    "outlook": [
+      "europe",
+      "mideast",
+      "indopacific",
+      "americas",
+      "africa",
+      "outlook"
+    ]
+  },
+  "root": ".",
+  "script": "pipeline/refresh-workflow.js",
+  "rounds": [
+    {
+      "find": [
+        {
+          "key": "europe",
+          "file": "research/2027-01-01/prompts/find-europe.md"
+        },
+        {
+          "key": "mideast",
+          "file": "research/2027-01-01/prompts/find-mideast.md"
+        },
+        {
+          "key": "indopacific",
+          "file": "research/2027-01-01/prompts/find-indopacific.md"
+        },
+        {
+          "key": "americas",
+          "file": "research/2027-01-01/prompts/find-americas.md"
+        },
+        {
+          "key": "africa",
+          "file": "research/2027-01-01/prompts/find-africa.md"
+        }
+      ],
+      "check": []
+    },
+    {
+      "find": [
+        {
+          "key": "outlook",
+          "file": "research/2027-01-01/prompts/find-outlook.md"
+        }
+      ],
+      "check": [
+        {
+          "group": "west",
+          "keys": [
+            "europe",
+            "africa",
+            "americas"
+          ],
+          "file": "research/2027-01-01/prompts/verify-west.md"
+        },
+        {
+          "group": "east",
+          "keys": [
+            "mideast",
+            "indopacific"
+          ],
+          "file": "research/2027-01-01/prompts/verify-east.md"
+        }
+      ]
+    },
+    {
+      "find": [],
+      "check": [
+        {
+          "group": "outlook",
+          "keys": [
+            "outlook"
+          ],
+          "file": "research/2027-01-01/prompts/verify-outlook.md"
+        }
+      ]
+    }
+  ]
+}
