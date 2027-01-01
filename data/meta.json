@@ -1,0 +1,118 @@
+{
+  "asOf": "2026-12-30",
+  "reports": {
+    "published": 205,
+    "collected": 246,
+    "confirmed": 166,
+    "corrected": 75,
+    "rejected": 1,
+    "unverified": 0,
+    "unchecked": 0,
+    "stale": 2,
+    "setAside": 2,
+    "unusable": 3,
+    "duplicates": 19,
+    "postDated": 0,
+    "superseded": 11,
+    "aged": 3,
+    "checked": true,
+    "since": "2026-09-01",
+    "sweeps": 2,
+    "sweepsRun": 2,
+    "firstSweep": "2026-12-30",
+    "lastSweep": "2026-12-30",
+    "latest": {
+      "sweep": "2026-12-30b",
+      "date": "2026-12-30",
+      "collected": 53,
+      "shown": 53
+    },
+    "files": [
+      {
+        "sweep": "2026-12-30",
+        "file": "data/sweeps/2026-12-30.json",
+        "reports": 168
+      },
+      {
+        "sweep": "2026-12-30b",
+        "file": "data/sweeps/2026-12-30b.json",
+        "reports": 53
+      }
+    ],
+    "hidden": [
+      "africa-11",
+      "africa-20",
+      "americas-16",
+      "europe-14",
+      "europe-19",
+      "europe-24",
+      "gapfill-17",
+      "indopacific-05",
+      "indopacific-10",
+      "indopacific-25",
+      "mideast-07",
+      "mideast-16",
+      "mideast-19",
+      "mideast-22",
+      "mideast-23",
+      "mideast-29"
+    ],
+    "life": {
+      "reportDays": 90,
+      "forceLevelDays": 180,
+      "graceDays": 14,
+      "maxDays": 365
+    },
+    "byCategory": {
+      "planned": 57,
+      "concentration": 67,
+      "movement": 81
+    },
+    "byTheater": {
+      "centcom": 34,
+      "eucom": 55,
+      "africom": 28,
+      "americas": 45,
+      "indopacom": 43
+    }
+  },
+  "stability": {
+    "worldBank": {
+      "indicator": "GOV_WGI_PV.SC",
+      "dataYear": 2025,
+      "updated": "2026-09-25",
+      "scored": 212
+    },
+    "ucdp": {
+      "files": [
+        "GEDEvent_v26_01_26_09.csv",
+        "GEDEvent_v26_0_10.csv",
+        "GEDEvent_v26_0_11.csv"
+      ],
+      "firstDay": "2026-01-01",
+      "lastDay": "2026-11-30",
+      "total": 21230,
+      "excludedStatus": 1631,
+      "excludedDeaths": 19269,
+      "countryOnly": 87,
+      "countryOnlyDeaths": 77450,
+      "noPlace": 13,
+      "noPlaceDeaths": 72,
+      "offMap": 17,
+      "offMapDeaths": 77,
+      "placed": 19482,
+      "placedDeaths": 66962,
+      "movedAcrossBorder": 125,
+      "movedDeaths": 579,
+      "movedByName": 169,
+      "movedByNameDeaths": 937
+    },
+    "penalty": {
+      "sharePerTenfold": 0.25,
+      "deathsAtOnset": 5,
+      "maxShare": 0.95
+    },
+    "regions": 3341,
+    "regionsWithDeaths": 598
+  }
+}

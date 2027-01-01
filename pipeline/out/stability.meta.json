@@ -1,0 +1,39 @@
+{
+  "worldBank": {
+    "indicator": "GOV_WGI_PV.SC",
+    "dataYear": 2025,
+    "updated": "2026-09-25",
+    "scored": 212
+  },
+  "ucdp": {
+    "files": [
+      "GEDEvent_v26_01_26_09.csv",
+      "GEDEvent_v26_0_10.csv",
+      "GEDEvent_v26_0_11.csv"
+    ],
+    "firstDay": "2026-01-01",
+    "lastDay": "2026-11-30",
+    "total": 21230,
+    "excludedStatus": 1631,
+    "excludedDeaths": 19269,
+    "countryOnly": 87,
+    "countryOnlyDeaths": 77450,
+    "noPlace": 13,
+    "noPlaceDeaths": 72,
+    "offMap": 17,
+    "offMapDeaths": 77,
+    "placed": 19482,
+    "placedDeaths": 66962,
+    "movedAcrossBorder": 125,
+    "movedDeaths": 579,
+    "movedByName": 169,
+    "movedByNameDeaths": 937
+  },
+  "penalty": {
+    "sharePerTenfold": 0.25,
+    "deathsAtOnset": 5,
+    "maxShare": 0.95
+  },
+  "regions": 3341,
+  "regionsWithDeaths": 598
+}

@@ -1,0 +1,16 @@
+{
+  "name": "stability-and-force-posture-globe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "setup": "npm ci --prefix pipeline",
+    "data:geo": "node pipeline/build-geo.mjs raw/ne_admin1/ne_10m_admin_1_states_provinces.geojson raw/ne_admin0/ne_50m_admin_0_countries.geojson data pipeline/out 6 --places=raw/ne_places/ne_10m_populated_places_simple.geojson",
+    "data:stability": "node pipeline/build-stability.mjs data pipeline/out raw/worldbank raw/ucdp",
+    "data:capitals": "node pipeline/build-capitals.mjs raw/ne_places/ne_10m_populated_places_simple.geojson pipeline/out data",
+    "test": "node --test test/",
+    "data:events": "node pipeline/refresh.mjs build --sealed-only",
+    "refresh:plan": "node pipeline/refresh.mjs plan",
+    "refresh:build": "node pipeline/refresh.mjs build"
+  }
+}

@@ -1,0 +1,16 @@
+# Libraries: restore with "npm ci" inside pipeline/
+node_modules/
+
+# Each sweep's agent assignments: written by "refresh.mjs plan", full of local paths, not needed to rebuild
+research/*/prompts/
+
+# Session notes kept by local tools
+.remember/
+.claude/*
+!.claude/launch.json
+
+# Operating system and editor leftovers
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp

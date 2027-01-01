@@ -1,0 +1,45 @@
+{
+  "beats": [
+    {
+      "key": "europe",
+      "theaters": ["eucom"],
+      "label": "Europe and the High North (US European Command, NATO Allied Command Operations)",
+      "brief": "Cover: US Army, Air Force, Navy and Marine presence and rotations in Europe (Germany, Poland, the Baltic states, Romania, Italy, the UK, Spain, Norway and others); NATO forward land forces and multinational brigades on the eastern flank; NATO activities such as Eastern Sentry, Baltic Sentry, air policing and any Arctic activity; Greenland, Iceland and the Norwegian and Barents Seas; allied national deployments (for example Germany's brigade in Lithuania, and UK, French, Canadian, Dutch, Nordic and Polish forces); the Western Balkans (KFOR, EUFOR Althea); naval and carrier movements in the North Atlantic, Baltic, Mediterranean and Black Sea; planning for any multinational force connected to Ukraine; announced changes to US force posture in Europe; major exercises under way and those announced for the coming year. Do not catalogue Russian, Belarusian or Ukrainian front-line combat operations."
+    },
+    {
+      "key": "mideast",
+      "theaters": ["centcom"],
+      "label": "Middle East (US Central Command area)",
+      "brief": "Cover: US force levels and basing in Iraq, Syria, Kuwait, Qatar, Bahrain, the UAE, Saudi Arabia, Jordan and Israel; carrier strike groups, amphibious ready groups, bomber and fighter deployments; Red Sea, Gulf of Aden, Strait of Hormuz and Arabian Sea maritime operations; any Iran-related force posture; the Gaza arrangements, the Civil-Military Coordination Center and any International Stabilization Force contributions; Lebanon (UNIFIL and allied contingents) and Sinai (MFO); allied deployments (UK, France, Germany, Italy, Turkiye, Australia and others) and the EU naval operation Aspides; announced withdrawals, drawdowns, reinforcements and exercises."
+    },
+    {
+      "key": "indopacific",
+      "theaters": ["indopacom"],
+      "label": "Indo-Pacific (US Indo-Pacific Command area)",
+      "brief": "Cover: US Forces Korea and US Forces Japan (including Okinawa and the Marine relocation to Guam), Guam, Hawaii and Alaska-based forces; the Philippines (rotational forces, missile system deployments, combined exercises, South China Sea patrols); Taiwan Strait and South and East China Sea transits and patrols by the US and allies; Australia (Marine Rotational Force-Darwin, submarine rotation plans, bomber rotations); carrier strike groups and amphibious groups of the US 7th Fleet and allied navies (Japan, South Korea, Australia, the UK, France, Canada); Japan Self-Defense Forces deployments in the southwest islands; South Korean, Philippine, Australian, New Zealand and Thai force movements; trilateral and multilateral exercises under way and those announced for the coming year. Do not catalogue Chinese, Russian or North Korean force movements except as one clause of context."
+    },
+    {
+      "key": "americas",
+      "theaters": ["americas"],
+      "label": "The Americas and the US homeland (US Southern Command and US Northern Command areas)",
+      "brief": "Cover: US naval, air and ground forces in the Caribbean and eastern Pacific (including operations and force levels connected to Venezuela, Cuba and counter-narcotics missions), Puerto Rico, Guantanamo Bay, Panama and partner deployments; the US southern-border military mission (Joint Task Force-Southern Border and national defense areas); National Guard and active-duty deployments inside the United States as reported; NORAD and Arctic activity in Alaska and northern Canada; Canadian Armed Forces movements; allied (UK, French, Dutch) forces in the Caribbean; contributions to the Haiti security mission; announced deployments, withdrawals and exercises."
+    },
+    {
+      "key": "africa",
+      "theaters": ["africom"],
+      "label": "Africa (US Africa Command area) and allied-led multinational missions",
+      "brief": "Cover: US forces in Djibouti, Somalia, Kenya, Nigeria and the wider Sahel and Gulf of Guinea, including reported strikes, new deployments or withdrawals; French, UK, Italian, German, Spanish and Turkish deployments and base changes in Africa; EU missions and operations in or off Africa (for example Atalanta and EU training missions); allied contributions to UN and African Union missions where troop movements were reported; evacuation or crisis-response deployments; announced plans for the coming year."
+    },
+    {
+      "key": "outlook",
+      "worldwide": true,
+      "label": "Forward look and global posture (worldwide, by source type rather than region)",
+      "brief": "Two jobs. (a) Announced plans: official announcements and credible reporting on upcoming deployments, unit rotations (for example US Army rotation announcements), exercise schedules for the coming year, basing agreements, force-posture decisions, withdrawals and new missions by the US and its allies anywhere in the world. Work source by source: war.gov and defense.gov releases, service newsrooms, combatant command newsrooms, NATO, and allied defence ministries (UK, Canada, Germany, France, Poland, the Nordics, Japan, South Korea, Australia). (b) The current global picture of US aircraft carrier strike groups, amphibious ready groups and bomber task forces, from the most recent USNI News Fleet and Marine Tracker and service releases. Write a record for a group only when it is not on your list, when its operating area or status differs from what the list shows, or when its report on the list is more than 21 days old; in the last two cases put that report's id in \"updates\"."
+    }
+  ],
+  "checks": [
+    { "group": "west", "keys": ["europe", "africa", "americas"] },
+    { "group": "east", "keys": ["mideast", "indopacific"] },
+    { "group": "outlook", "keys": ["outlook"] }
+  ]
+}

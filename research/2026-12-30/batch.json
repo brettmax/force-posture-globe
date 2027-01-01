@@ -1,0 +1,8 @@
+{
+  "name": "2026-12-30",
+  "asOf": "2026-12-30",
+  "since": "2026-10-01",
+  "sealed": true,
+  "legacy": true,
+  "note": "The first sweep: six finders, a gap-fill pass and a fact-check of every record. Its report ids carry no date prefix."
+}
