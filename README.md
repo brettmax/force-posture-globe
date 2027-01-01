@@ -37,18 +37,20 @@ Then open <http://localhost:8080>. If that port is taken, run `node serve.mjs 80
 
 ```
 npm run setup            # once: installs the pipeline's three libraries
-npm test                 # 51 tests
+npm test                 # 55 tests
 npm run data:geo         # map shapes from raw/
 npm run data:stability   # stability scores
 npm run data:capitals    # capital cities
 npm run data:events      # reports layer from the sealed sweeps in research/
 ```
 
-## The weekly refresh
+## The daily refresh
 
-The reports layer is refreshed by a research routine run by Claude Code: six finders and three fact-checkers collect the week's reports, and `node pipeline/refresh.mjs build` checks them and rebuilds `data/`. The routine's instructions are in [pipeline/weekly-task.md](pipeline/weekly-task.md); it is a template: put your own project folder in place of `<PROJECT_FOLDER>` and your own artifact in place of `<ARTIFACT_SLUG>`.
+The reports layer is refreshed once a day by a research routine run by Claude Code: six finders and three fact-checkers collect the reports published since the last sweep, and `node pipeline/refresh.mjs build` checks them and rebuilds `data/`. Then `node pipeline/refresh.mjs share` commits the new data and the sealed research and pushes them here, which updates the live page. It commits nothing else, and it refuses if a path of the computer it runs on is left in what it would commit.
 
-`research/published.json` records what was last sent to that private page. It does not affect the copy of the page in this repository.
+The routine's instructions are in [pipeline/daily-task.md](pipeline/daily-task.md). It is a template: put your own project folder in place of `<PROJECT_FOLDER>` and your own artifact in place of `<ARTIFACT_SLUG>`.
+
+`research/published.json` records what was last sent to the maintainer's private copy of the page. It does not affect the copy served from this repository.
 
 ## Data and credits
 

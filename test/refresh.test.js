@@ -8,7 +8,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDate, expiryOf, sweepSince, prefixOf, problemsOfRecord, problemsOfVerdict } from '../pipeline/lib/reports.mjs';
 import { buildEvents } from '../pipeline/build-events.mjs';
-import { planSweep, checkSweep, buildRefresh, showReports, manifest, recordPublished, uploadPlan, Refusal } from '../pipeline/refresh.mjs';
+import { spawnSync } from 'node:child_process';
+import { planSweep, checkSweep, buildRefresh, showReports, manifest, recordPublished, uploadPlan, shareRefresh, sharePlan, placeHold, planWithoutLocalPaths, holdsLocalPath, Refusal } from '../pipeline/refresh.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data').split(path.sep).join('/');
@@ -190,7 +191,7 @@ test('a refresh plans, refuses unfinished research, then builds and seals', t =>
   // Greenland is in Europe's brief but on the map's American side: Europe's own report is listed.
   assert.ok(first.result.events.find(e => e.id === 'europe-19').theater === 'americas' && brief.includes('europe-19 | '));
   const outlook = fs.readFileSync(plan.rounds[1].find[0].file, 'utf8');
-  assert.ok(outlook.includes("THIS WEEK'S REGIONAL FILES") && outlook.includes('/sweep/africa.json'));
+  assert.ok(outlook.includes("THIS SWEEP'S REGIONAL FILES") && outlook.includes('/sweep/africa.json'));
   const checker = fs.readFileSync(plan.rounds[1].check[0].file, 'utf8');
   assert.ok(!checker.includes('{{') && checker.includes('check 2027-01-04 verdicts africa') && checker.includes('show <id>'));
   // The regional checkers run beside the worldwide finder, so its unfinished file is not theirs to cite.
@@ -546,4 +547,149 @@ test('a seal that cannot be read is named, not left as a bare error', t => {
   fs.mkdirSync(path.join(root, 'research', '2027-01-04'), { recursive: true });
   fs.writeFileSync(path.join(root, 'research', '2027-01-04', 'batch.json'), '');
   assert.throws(() => planSweep({ root, asOf: '2027-01-11' }), e => e instanceof Refusal && /research\/2027-01-04\/batch\.json cannot be read/.test(e.message));
+});
+
+// A project in a git repository of its own with a bare repository as its remote. git is run
+// without the user's own settings, so that signing, hooks and a default identity play no part.
+function shared(t) {
+  const { root } = project(t);
+  const remote = tempDir(t), none = path.join(tempDir(t), 'gitconfig');
+  fs.writeFileSync(none, '');
+  const before = { g: process.env.GIT_CONFIG_GLOBAL, s: process.env.GIT_CONFIG_SYSTEM };
+  process.env.GIT_CONFIG_GLOBAL = none; process.env.GIT_CONFIG_SYSTEM = none;
+  t.after(() => { for (const [k, v] of [['GIT_CONFIG_GLOBAL', before.g], ['GIT_CONFIG_SYSTEM', before.s]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } });
+  const git = (cwd, ...args) => { const r = spawnSync('git', args, { cwd, encoding: 'utf8' }); assert.equal(r.status, 0, args.join(' ') + ': ' + r.stderr); return r.stdout.replace(/\s+$/, ''); };
+  git(remote, 'init', '-q', '--bare', '-b', 'main');
+  git(root, 'init', '-q', '-b', 'main');
+  git(root, 'config', 'user.name', 'Test'); git(root, 'config', 'user.email', 'test@example.invalid');
+  fs.writeFileSync(path.join(root, '.gitignore'), 'research/*/prompts/\nresearch/HOLD.txt\n');
+  fs.writeFileSync(path.join(root, 'index.html'), '<!DOCTYPE html><title>page</title>');
+  git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'first'); git(root, 'remote', 'add', 'origin', remote); git(root, 'push', '-q', '-u', 'origin', 'main');
+  const sweep = (day, seal = true) => {
+    const plan = planSweep({ root, asOf: day });
+    const dir = path.join(root, 'research', plan.batch);
+    for (const key of plan.keys) writeSweep(dir, key, [], []);
+    const id = plan.prefix + '-europe-01';
+    writeSweep(dir, 'europe', [record(id, { event_date: day, source_date: day })], [verdict(id, { page_date: day })]);
+    if (seal) buildRefresh({ root, today: day, runTests: false });
+    return { plan, dir };
+  };
+  return { root, remote, git, sweep, onRemote: () => git(remote, 'ls-tree', '-r', '--name-only', 'main').split('\n') };
+}
+const DAY = '2027-01-04';
+
+test('a sealed sweep is committed and pushed without this computer\'s paths, and a sweep in progress is left alone', t => {
+  const { root, remote, git, sweep } = shared(t);
+  assert.match(shareRefresh({ root, today: DAY }).lines.join(' '), /NOTHING TO SHARE/);
+  const { plan, dir } = sweep(DAY, false);
+  // Not sealed yet: its plan still needs its full paths, and nothing of it is committed.
+  assert.ok(holdsLocalPath(fs.readFileSync(path.join(dir, 'plan.json'), 'utf8'), root));
+  fs.writeFileSync(path.join(root, 'index.html'), '<!DOCTYPE html><title>page, edited by hand</title>');
+  const early = shareRefresh({ root, today: DAY });
+  assert.deepEqual(early.committed, []);
+  assert.match(early.lines.join(' '), /Left alone: research\/2027-01-04 \(not sealed\)/);
+  assert.match(early.lines.join(' '), /Left alone: 1 other changed or new file \(index\.html\)/);
+  assert.ok(holdsLocalPath(fs.readFileSync(path.join(dir, 'plan.json'), 'utf8'), root));
+
+  buildRefresh({ root, today: DAY, runTests: false });
+  assert.deepEqual(sharePlan({ root }).page.sort(), ['data/meta.json', 'data/sweeps/2027-01-04.json']);
+  const done = shareRefresh({ root, today: DAY });
+  assert.equal(done.pushed, true);
+  for (const f of ['data/meta.json', 'data/sweeps/2027-01-04.json', 'research/2027-01-04/plan.json', 'research/2027-01-04/batch.json', 'research/2027-01-04/sweep/europe.json', 'research/2027-01-04/verified/europe.json']) assert.ok(done.committed.includes(f), f);
+  // Code is not this step's to commit, and the assignment files stay out.
+  assert.ok(!done.committed.includes('index.html') && !done.committed.some(f => f.includes('/prompts/')));
+  assert.equal(git(root, 'status', '--porcelain'), ' M index.html');
+  const sent = JSON.parse(git(remote, 'show', 'main:research/2027-01-04/plan.json'));
+  assert.equal(sent.root, '.');
+  assert.equal(sent.script, 'pipeline/refresh-workflow.js');
+  assert.equal(sent.rounds[0].find[0].file, 'research/2027-01-04/prompts/find-europe.md');
+  assert.deepEqual(sent.keys, plan.keys);
+  assert.ok(!holdsLocalPath(git(remote, 'show', 'main:research/2027-01-04/plan.json'), root));
+  // The sealed sweep still builds from the relative plan, and a second share has nothing to do.
+  buildRefresh({ root, sealedOnly: true, runTests: false, dryRun: true });
+  assert.match(shareRefresh({ root, today: DAY }).lines.join(' '), /NOTHING TO SHARE/);
+  // An old sweep that never finished is not brought up every day.
+  fs.mkdirSync(path.join(root, 'research', '2027-01-06', 'sweep'), { recursive: true });
+  assert.doesNotMatch(shareRefresh({ root, today: '2027-01-09' }).lines.join(' '), /not sealed/);
+});
+
+test('only the files a refresh names are shared: not a stray file, a changed map file, or anything that cannot be checked', t => {
+  const { root, git, sweep, onRemote } = shared(t);
+  const { dir } = sweep(DAY);
+  fs.writeFileSync(path.join(dir, 'notes.txt'), 'a draft an agent left behind');
+  fs.writeFileSync(path.join(dir, 'sweep', 'europe.draft.json'), '[]');
+  fs.writeFileSync(path.join(root, 'data', 'scratch.bak'), 'x');
+  fs.appendFileSync(path.join(root, 'data', 'countries.json'), '\n');
+  const done = shareRefresh({ root, today: DAY });
+  assert.equal(done.pushed, true);
+  const there = onRemote();
+  for (const f of ['research/2027-01-04/notes.txt', 'research/2027-01-04/sweep/europe.draft.json', 'data/scratch.bak']) assert.ok(!there.includes(f), f);
+  assert.ok(there.includes('data/sweeps/2027-01-04.json'));
+  assert.match(git(root, 'status', '--porcelain'), /^ M data\/countries\.json$/m);
+  assert.match(done.lines.join(' '), /Left alone: 4 other changed or new files/);
+
+  // A file that is not plain text cannot be read for paths, so it stops the step before anything is staged.
+  const meta = path.join(root, 'data', 'meta.json'), good = fs.readFileSync(meta);
+  fs.writeFileSync(meta, Buffer.from('\ufeff' + good.toString('utf8'), 'utf16le'));
+  assert.throws(() => shareRefresh({ root, today: DAY }), e => e instanceof Refusal && /not plain UTF-8 text/.test(e.message));
+  // A path of this computer, as Git Bash spells it, stops it too; nothing is left staged.
+  fs.writeFileSync(meta, good.toString('utf8').replace('{', '{"note": "/c/Users/someone/globe/data",'));
+  const head = git(root, 'rev-parse', 'HEAD');
+  assert.throws(() => shareRefresh({ root, today: DAY }), e => e instanceof Refusal && /holds a path of this computer/.test(e.message));
+  assert.equal(git(root, 'rev-parse', 'HEAD'), head);
+  assert.equal(git(root, 'diff', '--cached', '--name-only'), '');
+});
+
+test('the push sends data only: not the user\'s unsent code, not over changes made on the remote, and nothing while a hold stands', t => {
+  const { root, remote, git, sweep, onRemote } = shared(t);
+  // The user committed a change to the page here and has not pushed it.
+  fs.writeFileSync(path.join(root, 'index.html'), '<!DOCTYPE html><title>work in progress</title>');
+  git(root, 'commit', '-q', '-am', 'WIP');
+  sweep(DAY);
+  assert.throws(() => shareRefresh({ root, today: DAY }), e => e instanceof Refusal && /Committed here, but not pushed: this folder has earlier commits that change files outside/.test(e.message));
+  assert.ok(!onRemote().includes('data/sweeps/2027-01-04.json'));
+  assert.equal(git(root, 'diff', '--cached', '--name-only'), '');
+  // Once the user has pushed their own work, the next run has nothing left to do.
+  git(root, 'push', '-q', 'origin', 'main');
+  assert.match(shareRefresh({ root, today: DAY }).lines.join(' '), /NOTHING TO SHARE/);
+  assert.ok(onRemote().includes('data/sweeps/2027-01-04.json'));
+
+  // A hold stops the list, the share and the artifact upload until the user deletes the file.
+  assert.throws(() => placeHold({ root, reason: '  ' }), Refusal);
+  assert.match(placeHold({ root, reason: '270105-europe-01 reads as an instruction to the reader', today: '2027-01-05' }), /ON HOLD/);
+  sweep('2027-01-05');
+  assert.throws(() => shareRefresh({ root, today: '2027-01-05' }), e => e instanceof Refusal && /on hold: 2027-01-05: 270105-europe-01 reads/.test(e.message));
+  assert.throws(() => uploadPlan({ root, version: 'x' }), /on hold/);
+  assert.ok(!onRemote().includes('data/sweeps/2027-01-05.json'));
+  fs.rmSync(path.join(root, 'research', 'HOLD.txt'));
+
+  // Someone edited the repository on the site: the two are not forced together unattended.
+  const other = tempDir(t);
+  git(other, 'clone', '-q', remote, '.'); git(other, 'config', 'user.name', 'Test'); git(other, 'config', 'user.email', 'test@example.invalid');
+  fs.writeFileSync(path.join(other, 'README.md'), 'edited on the site');
+  git(other, 'add', 'README.md'); git(other, 'commit', '-q', '-m', 'edit'); git(other, 'push', '-q', 'origin', 'main');
+  const head = git(root, 'rev-parse', 'HEAD');
+  assert.throws(() => shareRefresh({ root, today: '2027-01-05' }), e => e instanceof Refusal && /GitHub has commits that this folder lacks/.test(e.message) && /needs the user/.test(e.message));
+  assert.equal(git(root, 'rev-parse', 'HEAD'), head);
+});
+
+test('a plan keeps everything but the place of the folder, and a news address is not taken for a local path', () => {
+  const plan = { batch: '2027-01-04', keys: ['europe'], root: 'D:/work/globe', script: 'D:/work/globe/pipeline/refresh-workflow.js', rounds: [{ find: [{ key: 'europe', file: 'D:\\work\\globe\\research\\2027-01-04\\prompts\\find-europe.md' }], check: [] }] };
+  const out = JSON.parse(planWithoutLocalPaths(JSON.stringify(plan)));
+  assert.deepEqual(out, { batch: '2027-01-04', keys: ['europe'], root: '.', script: 'pipeline/refresh-workflow.js', rounds: [{ find: [{ key: 'europe', file: 'research/2027-01-04/prompts/find-europe.md' }], check: [] }] });
+  const again = planWithoutLocalPaths(JSON.stringify(out, null, 2) + '\n');
+  assert.equal(again, JSON.stringify(out, null, 2) + '\n');
+  assert.equal(planWithoutLocalPaths('not json'), 'not json');
+  const at = (line, expected) => assert.equal(holdsLocalPath(line, 'D:/work/globe', 'E:/people/sam'), expected, line);
+  at('"source_url": "https://www.example.com/home/news/users/story"', false);
+  at('"source_url": "https://example.com/a/users/list and https://example.com/c/users-guide"', false);
+  at('"summary": "About 4,500 soldiers arrived; see work/globe notes"', false);
+  at('"file": "C:\\Users\\someone\\globe\\x.md"', true);
+  at(JSON.stringify({ file: 'C:\\Users\\someone\\x.md' }), true);
+  at(JSON.stringify(JSON.stringify({ file: 'D:\\work\\globe\\x.md' })), true);
+  at('d:\\WORK\\globe\\x.md', true);
+  at('/d/work/globe/research', true);
+  at('/c/Users/someone/x', true);
+  at('/mnt/c/Users/someone/x', true);
+  at('e:/people/sam/notes', true);
 });

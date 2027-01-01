@@ -1,7 +1,7 @@
 export const meta = {
   name: 'refresh-military-reports',
-  description: 'Weekly sweep for the force posture globe: finders collect new public reports of US and allied military activity, fact-checkers try to refute them',
-  whenToUse: 'Run by the weekly refresh task. Pass the JSON that "node pipeline/refresh.mjs plan" prints as args, unchanged.',
+  description: 'Sweep for the force posture globe: finders collect new public reports of US and allied military activity, fact-checkers try to refute them',
+  whenToUse: 'Run by the scheduled refresh task. Pass the JSON that "node pipeline/refresh.mjs plan" prints as args, unchanged.',
   phases: [
     { title: 'Find', detail: 'one finder per beat; each reads its assignment file and checks the file it writes' },
     { title: 'Fact-check', detail: 'a second agent per group of beats tries to refute every record against its source' },

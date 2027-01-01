@@ -4,6 +4,9 @@ node_modules/
 # Each sweep's agent assignments: written by "refresh.mjs plan", full of local paths, not needed to rebuild
 research/*/prompts/
 
+# A hold on sending, written by a run and lifted by the user
+research/HOLD.txt
+
 # Session notes kept by local tools
 .remember/
 .claude/*
