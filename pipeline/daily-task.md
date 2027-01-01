@@ -41,7 +41,7 @@ It stops all sending, today and on later days, until the user has looked. Then g
 STEP 5. Update the artifact
 The tools are mcp__claude-artifacts__get_artifact, mcp__claude-artifacts__list_files and mcp__claude-artifacts__publish_files. Load them with ToolSearch if they are not loaded. If these tools themselves ask for another of their own calls first (their guide, for one), make it; it does not change these steps. The artifact's slug is <ARTIFACT_SLUG>.
 Whatever else happens in this step, go on to STEP 6 afterwards: the artifact and the repository are sent separately. The one exception is a hold placed in 5c.
-a. Call get_artifact with the slug. If "read" is anything other than "owner", or "folder_audience" is present and is anything other than "owner", the artifact can be seen by other people: do not update it. Note for the report that the artifact needs the user's go-ahead because it is now shared, and go to STEP 6.
+a. Call get_artifact with the slug. The user has invited guests from outside their organization to open this artifact, and on 1 January 2027 approved updating it while they can: a note under "outside_guests" saying so is expected and is no reason to stop. Wider sharing is a reason: if "read" is anything other than "owner", or "folder_audience" is present and is anything other than "owner", do not update the artifact. Note for the report that it needs the user's go-ahead because it is now shared more widely, and go to STEP 6.
 b. Run this, with the "version" that get_artifact returned in place of VERSION:
 node "<PROJECT_FOLDER>/pipeline/refresh.mjs" upload VERSION
 The project keeps a note of the version it last sent and of every page file at that version. This command checks both, and its answer decides:
